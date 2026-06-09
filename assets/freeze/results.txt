@@ -1,0 +1,4 @@
+Experiment: resnet_freeze
+Final Train Acc: 0.8340
+Final Val Acc: 0.8258
+Best Val Loss: 0.8978
