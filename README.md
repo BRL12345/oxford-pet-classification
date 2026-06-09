@@ -1,67 +1,78 @@
-# Oxford-IIIT Pet Image Classification
+# Oxford Pet Classification
 
-基于 PyTorch 的 Oxford-IIIT Pet 图像分类项目。
+A PyTorch-based image classification project using **ResNet18 Transfer Learning**.
 
-本项目使用 ResNet18 迁移学习完成 37 类猫狗品种分类，并实现完整深度学习工程流程：
+This project implements a complete deep learning workflow including:
 
-- 数据加载与增强
-- 模型训练
-- 迁移学习
-- 模型评估
-- 单张图片推理
-- FastAPI Web 部署
+- Dataset processing
+- Data augmentation
+- ResNet18 model training
+- Transfer learning
+- Fine-tuning
+- Frozen backbone training
+- Model evaluation
+- Image inference
+- FastAPI deployment
 
+
+## Project Overview
+
+This project uses the **Oxford-IIIT Pet Dataset** for multi-class image classification.
+
+The model uses:
+
+- Backbone: ResNet18
+- Pretrained weights: ImageNet
+- Framework: PyTorch
+- Deployment: FastAPI
+
+
+Two transfer learning strategies are implemented:
+
+1. Fine-tuning pretrained ResNet18
+2. Freezing pretrained backbone and training only classifier
+
+
+---
 
 ## Project Structure
 
 ```
 oxford-pet-classification
-│
-├── models
-│   ├── cnn.py
+
+├── models/
 │   └── resnet.py
 │
-├── templates
-│   └── index.html
-│
-├── assets
-│   ├── demo
-│   ├── finetune
-│   ├── freeze
-│   └── comparison.png
-│
+├── dataset.py
 ├── train.py
+├── evaluate.py
 ├── infer.py
 ├── api.py
-├── dataset.py
-├── evaluate.py
+│
+├── config.py
 ├── utils.py
 ├── logger.py
-├── config.py
-├── requirements.txt
-└── README.md
+│
+├── templates/
+│   └── index.html
+│
+├── assets/
+│   ├── web_demo.png
+│   ├── finetune_loss.png
+│   ├── finetune_accuracy.png
+│   ├── finetune_confusion_matrix.png
+│   ├── freeze_loss.png
+│   ├── freeze_accuracy.png
+│   ├── freeze_confusion_matrix.png
+│   └── comparison.png
+│
+└── requirements.txt
 ```
 
 
-## Environment
+---
 
-Python:
-
-```
-Python 3.9
-```
-
-Main libraries:
-
-```
-PyTorch
-Torchvision
-Scikit-learn
-FastAPI
-Uvicorn
-Matplotlib
-```
-
+# Environment Setup
 
 Install dependencies:
 
@@ -70,208 +81,218 @@ pip install -r requirements.txt
 ```
 
 
-## Dataset
+Main libraries:
+
+- PyTorch
+- Torchvision
+- FastAPI
+- Scikit-learn
+- Matplotlib
+
+
+---
+
+# Dataset
 
 Dataset:
 
-Oxford-IIIT Pet Dataset
+**Oxford-IIIT Pet Dataset**
+
+Features:
+
+- 37 categories
+- Cat and dog breeds
+- Automatically downloaded by torchvision
 
 
-包含：
+---
 
-- 37 个猫狗品种类别
-- 训练集
-- 测试集
+# Model
 
+## ResNet18 Transfer Learning
 
-数据通过 torchvision 自动下载：
+The project uses ImageNet pretrained ResNet18.
 
-```python
-OxfordIIITPet(
-    download=True
-)
-```
-
-
-本项目使用：
-
-```python
-target_types="category"
-```
-
-因此任务为：
-
-Image Classification
-
-
-## Model
-
-本项目使用：
-
-ResNet18
-
-
-来源：
-
-ImageNet Pretrained Model
-
-
-模型结构：
-
-```
-Input Image
-      |
-Resize 224x224
-      |
-ResNet18 Backbone
-      |
-Fully Connected Layer
-      |
-37 Classes
-```
-
-
-## Transfer Learning Experiments
-
-
-### Experiment 1: Fine-tuning
-
-加载 ImageNet 预训练权重：
+Configuration:
 
 ```python
 use_pretrained=True
 ```
 
 
-训练策略：
-
-- Backbone 可训练
-- 全部参数参与优化
-- 微调 ResNet18
+Two training modes are supported.
 
 
-结果：
+---
+
+# Experiment 1: Fine-tuning
+
+
+Configuration:
+
+```python
+use_pretrained=True
+freeze_backbone=False
+```
+
+
+All ResNet18 parameters are updated during training.
+
+The pretrained feature extractor adapts to the Oxford Pet dataset.
+
+
+## Result
+
+
+Accuracy:
 
 ```
-Accuracy: 0.8855
+0.8855
 ```
 
 
-Result:
+Loss Curve:
 
-![finetune](assets/finetune/confusion_matrix.png)
+
+<img src="assets/finetune_loss.png" width="650">
+
+
+Accuracy Curve:
+
+
+<img src="assets/finetune_accuracy.png" width="650">
+
+
+Confusion Matrix:
+
+
+<img src="assets/finetune_confusion_matrix.png" width="650">
 
 
 
 ---
 
+# Experiment 2: Frozen Backbone
 
-### Experiment 2: Frozen Backbone
 
-
-训练策略：
-
-冻结 ResNet18 Backbone：
+Configuration:
 
 ```python
+use_pretrained=True
 freeze_backbone=True
 ```
 
 
-只训练：
+The ResNet18 backbone parameters are frozen.
+
+Only the final classifier layer is trained.
+
+
+## Result
+
+
+Accuracy:
 
 ```
-Fully Connected Layer
+0.8297
 ```
 
 
-结果：
-
-```
-Accuracy: 0.8297
-```
+Loss Curve:
 
 
-Result:
+<img src="assets/freeze_loss.png" width="650">
 
-![freeze](assets/freeze/confusion_matrix.png)
+
+Accuracy Curve:
+
+
+<img src="assets/freeze_accuracy.png" width="650">
+
+
+Confusion Matrix:
+
+
+<img src="assets/freeze_confusion_matrix.png" width="650">
 
 
 
 ---
 
-## Experiment Comparison
+# Experiment Comparison
 
 
-| Method | Backbone | Trainable Layers | Accuracy |
-|---|---|---|---|
-| Fine-tuning | ResNet18 | All layers | 0.8855 |
-| Freeze | ResNet18 | FC only | 0.8297 |
+<img src="assets/comparison.png" width="700">
 
 
-![comparison](assets/comparison.png)
+## Conclusion
+
+Fine-tuning achieves better performance because the pretrained feature extractor can adapt to the target dataset.
+
+Frozen backbone training reduces training cost and trainable parameters, but the final accuracy is lower.
 
 
+---
 
-## Training
+# Training
 
 
-Run training:
+Run:
 
 ```bash
 python train.py
 ```
 
 
-Training outputs:
+The training pipeline includes:
 
-```
-outputs/
-│
-├── loss_curve.png
-├── accuracy_curve.png
-└── confusion_matrix.png
-```
-
-
-The project also supports:
-
-- TensorBoard logging
+- Data loading
+- Data augmentation
+- Forward propagation
+- Back propagation
+- Validation
 - Early stopping
-- Learning rate scheduler
-- Model checkpoint saving
+- Learning rate scheduling
+- Best checkpoint saving
 
 
-## Inference
+
+---
+
+# Inference
 
 
-Predict one image:
+After training:
 
 ```bash
 python infer.py
 ```
 
 
-Example output:
+The inference module provides:
+
+- Top-3 predictions
+- Confidence scores
+- Inference time
+
+
+Example:
 
 ```json
 {
-    "model": "resnet",
-    "top3": [
-        {
-            "class": "Persian",
-            "confidence": 0.98
-        }
-    ],
-    "inference_time": 0.03
+    "class": "Persian",
+    "confidence": 0.92
 }
 ```
 
 
-## FastAPI Deployment
+---
+
+# Web Deployment
 
 
-Start API server:
+Start FastAPI server:
+
 
 ```bash
 uvicorn api:app --reload
@@ -280,6 +301,7 @@ uvicorn api:app --reload
 
 Open browser:
 
+
 ```
 http://127.0.0.1:8000
 ```
@@ -287,45 +309,46 @@ http://127.0.0.1:8000
 
 Web Demo:
 
-![web_demo](assets/demo/web_demo.png)
+
+<img src="assets/web_demo.png" width="700">
 
 
 
-API provides:
+---
 
-- Image upload
-- Model prediction
-- Top-3 confidence
-- Inference time
+# Features Implemented
 
 
-
-## Features
-
-Implemented:
-
-- [x] PyTorch training pipeline
-- [x] ResNet18 transfer learning
-- [x] Fine-tuning experiment
-- [x] Frozen backbone experiment
-- [x] Confusion matrix evaluation
-- [x] TensorBoard visualization
-- [x] Model checkpoint saving
-- [x] Single image inference
-- [x] FastAPI deployment
+- Complete PyTorch training pipeline
+- ResNet18 transfer learning
+- Fine-tuning experiment
+- Frozen backbone experiment
+- TensorBoard logging
+- Model checkpoint saving
+- Loss visualization
+- Accuracy visualization
+- Confusion matrix evaluation
+- Classification report
+- FastAPI deployment
+- Web image classification
 
 
-## Future Improvements
+---
+
+# Future Improvements
+
 
 Possible improvements:
 
-- Add more data augmentation
-- Use stronger backbone models
-- Add Grad-CAM visualization
-- Add Docker deployment
-- Add model version management
+- Add more CNN architectures
+- Add mixed precision training
+- Add learning rate warmup
+- Docker deployment
+- Cloud deployment
+- Model API optimization
 
 
+---
 ## Author
 
 白荣林

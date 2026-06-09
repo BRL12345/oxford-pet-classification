@@ -1,4 +1,0 @@
-Experiment: resnet_finetune
-Final Train Acc: 0.9992
-Final Val Acc: 0.8853
-Best Val Loss: 0.3852
